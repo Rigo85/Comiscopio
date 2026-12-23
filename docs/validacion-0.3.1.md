@@ -101,3 +101,26 @@ ni coders. El detalle queda en `test-results/0.3.1-linux/security/`.
 Brotli dinámico quedó en `1.0.9-2ubuntu0.1`; la copia estática de MuPDF 1.28.7
 usa Brotli 1.2.1. Las fuentes propias de libvips/libarchive/MuPDF/UnRAR/SDK/ACE
 se revisan por separado: no quedan cubiertas por el inventario Ubuntu de Trivy.
+
+## Primera comprobación en GitHub Actions
+
+La [ejecución de rama](https://github.com/Rigo85/Comiscopio/actions/runs/51258305450)
+aprobó Linux completo. Windows aprobó compilación, CTest, pruebas unitarias,
+SQLite, lectores y la aplicación empaquetada, pero falló al extraer el ZIP.
+El log de extracción mostró que Windows PowerShell 5.1 había cargado
+`Microsoft.PowerShell.Archive` desde PowerShell 7 por el `PSModulePath` heredado
+del runner. La llamada .NET `ExtractToDirectory` resultó incompatible; PowerShell
+aun así devolvió salida 0, y la comprobación posterior detectó la ausencia del EXE.
+
+El controlador ahora limita `PSModulePath` a los módulos de Windows PowerShell
+y establece `ErrorActionPreference=Stop` al extraer. Este cambio afecta al test,
+no a los binarios de Comiscopio. El primer fallo se conserva en
+`test-results/0.3.1-publication/branch-windows/`.
+
+Antes de subir la corrección se verificó en Windows 10 con un módulo de
+`Expand-Archive` incompatible introducido deliberadamente en la ruta heredada.
+La invocación sin aislamiento falló con la marca esperada; el controlador
+corregido aprobó después la ronda completa: extracción, 23 lectores, 3 pruebas
+de interfaz, 2 de procesos y el portable. Este mostró la primera imagen en
+49,0 segundos, incluida la autoextracción. Los paquetes conservaron los hashes
+de Windows 11. Evidencia: `test-results/0.3.1-windows10/windows10-validation-ci-env/`.

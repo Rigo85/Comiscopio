@@ -57,6 +57,12 @@ Si Python no se detecta automáticamente, indicar su ruta real mediante `PYTHON`
 `postinstall` recompila `better-sqlite3` para Electron. Las pruebas de base de
 datos usan Electron con `ELECTRON_RUN_AS_NODE=1`, no la ABI del Node anfitrión.
 
+El test de artefactos extrae el ZIP con Windows PowerShell 5.1 y limita
+`PSModulePath` a sus módulos de sistema. No debe heredar los módulos de PowerShell
+7 del shell de Actions: `Microsoft.PowerShell.Archive` puede resolverse a una
+versión incompatible. Los errores de extracción deben terminar la prueba con
+salida distinta de cero. Véase [la herencia de PSModulePath](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_psmodulepath?view=powershell-5.1).
+
 El build nativo descarga UnRAR 7.3.3 desde RARLAB y exige un SHA-256 fijo.
 Normaliza rutas POSIX de archivos `.pc` a rutas Windows antes de pasarlas a los
 compiladores nativos. CTest forma parte del build; los DLL se resuelven

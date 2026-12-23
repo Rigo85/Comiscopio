@@ -18,9 +18,14 @@ for (const file of [archive, portable]) assert.ok(fs.statSync(file).size > 0, `M
 fs.mkdirSync(reports, { recursive: true });
 const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'comiscopio-win-artifacts-'));
 const env = { ...process.env };
-for (const key of Object.keys(env)) if (key.toLowerCase() === 'path') delete env[key];
+for (const key of Object.keys(env)) {
+  if (['path', 'psmodulepath'].includes(key.toLowerCase())) delete env[key];
+}
 const windows = process.env.SystemRoot || 'C:\\Windows';
 env.Path = `${windows}\\System32;${windows};${windows}\\System32\\WindowsPowerShell\\v1.0`;
+// The Actions parent shell is PowerShell 7; its Archive module cannot run in
+// the Windows PowerShell 5.1 child used below. Use the child's system modules.
+env.PSModulePath = path.join(windows, 'System32/WindowsPowerShell/v1.0/Modules');
 function run(label, command, args, extra = {}) {
   const fd = fs.openSync(path.join(reports, label + '.log'), 'w');
   const started = Date.now();
@@ -126,7 +131,7 @@ async function checkPortable() {
     const extracted = path.join(temporary, 'zip');
     // Environment variables preserve spaces/Unicode without interpolating PowerShell source.
     run('extract-zip', path.join(windows, 'System32/WindowsPowerShell/v1.0/powershell.exe'),
-      ['-NoProfile', '-Command', 'Expand-Archive -LiteralPath $env:COMISCOPIO_TEST_ZIP -DestinationPath $env:COMISCOPIO_TEST_EXTRACT'],
+      ['-NoProfile', '-Command', "$ErrorActionPreference = 'Stop'; Expand-Archive -LiteralPath $env:COMISCOPIO_TEST_ZIP -DestinationPath $env:COMISCOPIO_TEST_EXTRACT"],
       { COMISCOPIO_TEST_ZIP: archive, COMISCOPIO_TEST_EXTRACT: extracted });
     const binary = path.join(extracted, 'Comiscopio.exe');
     assert.ok(fs.existsSync(binary), 'ZIP contains no Comiscopio executable');
