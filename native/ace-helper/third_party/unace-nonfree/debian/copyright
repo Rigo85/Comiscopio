@@ -71,13 +71,13 @@ License: GPL or Artistic
  * GNU General Public Licence or the Artistic Licence.
  .
  On Debian systems, the complete text of the GNU General
- Public License can be found in "/usr/share/common-licenses/GPL"
+ Public License can be found in "/usr/share/common-licenses/GPL-1"
  and the complete text of the Artistic License
  can be found in "/usr/share/common-licenses/Artistic".
 
 Files: debian/*
 Copyright:
-  2005-2025 Fabian Greffrath <fabian@debian.org>
+  2005-2026 Fabian Greffrath <fabian@debian.org>
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by

@@ -108,8 +108,8 @@ INT       CommentPos,
           Code -= 256;
           Code += 2;
 
-          BASE_MEMORY_MemCopy(&BASE_COMMENTS.Comment[CommentPos],
-                         &BASE_COMMENTS.Comment[MatchPos], Code);
+          BASE_MEMORY_MemCopy((PCHAR)&BASE_COMMENTS.Comment[CommentPos],
+                         (PCHAR)&BASE_COMMENTS.Comment[MatchPos], Code);
 
           CommentPos += Code;
         }

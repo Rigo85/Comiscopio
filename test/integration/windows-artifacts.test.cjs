@@ -52,7 +52,7 @@ async function checkPortable() {
     `--remote-debugging-port=${port}`, path.join(root, '.cache/fixtures/abydos.cba')], {
     env: { ...env, COMISCOPIO_CONFIG_DIR: config }, windowsHide: true, stdio: 'ignore',
   });
-  let closed = false, failure, browser;
+  let closed = false, failure, browser, page;
   child.on('error', error => { failure = error; });
   const exit = new Promise(resolve => child.on('close', code => { closed = true; resolve(code); }));
   try {
@@ -62,7 +62,6 @@ async function checkPortable() {
       try { browser = await chromium.connectOverCDP(`http://127.0.0.1:${port}`, { timeout: 1000 }); } catch { await delay(250); }
     }
     assert.ok(browser, 'Portable did not expose a window before timeout');
-    let page;
     while (!page && Date.now() < deadline) {
       page = browser.contexts().flatMap(context => context.pages()).find(page => page.url().startsWith('file:'));
       if (!page) await delay(100);
@@ -100,6 +99,16 @@ async function checkPortable() {
     assert.deepEqual(errors, []);
     fs.writeFileSync(path.join(reports, 'portable.json'), JSON.stringify({ version, firstImageMs,
       elapsedMs: Date.now() - started, state, removedDirectories: outputs, passed: true }, null, 2));
+  } catch (error) {
+    if (page && !page.isClosed()) {
+      try {
+        const state = await page.evaluate(() => ({ url: location.href,
+          readyState: document.readyState, text: document.body.innerText }));
+        fs.writeFileSync(path.join(reports, 'portable-failure.json'), JSON.stringify(state, null, 2));
+        await page.screenshot({ path: path.join(reports, 'portable-failure.png') });
+      } catch (diagnosticError) { console.error('Portable diagnostic failed:', diagnosticError); }
+    }
+    throw error;
   } finally {
     if (!closed && child.pid) {
       // Only terminate the process tree launched by this test, including its wrapper.

@@ -157,17 +157,8 @@ ULONGLONG
 
 PCHAR   BASE_ARCBLK_GetFileName(PCHAR FileName, pBASE_ACESTRUC_HEADER Header)
 {
-INT       I;
-
-  I = Header->File.FNAME_SIZE;
-
-  if (I > BASE_LFN_MAXLEN)
-  {
-    I = BASE_LFN_MAXLEN;
-  }
-
-  strncpy(FileName, Header->File.FNAME, I);
-  FileName[I] = 0;
+  strncpy(FileName, Header->File.FNAME, BASE_LFN_MAXLEN);
+  FileName[BASE_LFN_MAXLEN - 1] = 0;
   strcpy(FileName, BASE_CONVERT_ToANSI(FileName));
 
   return FileName;

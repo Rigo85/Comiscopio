@@ -1,15 +1,16 @@
 # Windows: compilación y validación local
 
 Objetivo: Windows 10 22H2 y Windows 11, x64, portable `.exe` y `.zip`.
-La ronda manual por formatos está completada en ambos sistemas. La versión
-[0.3.0 está publicada](https://github.com/Rigo85/Comiscopio/releases/tag/v0.3.0);
-el estado de los paquetes, controles automáticos y
-observaciones está en la [validación Windows](validacion-windows-2026-09.md)
-y la [revisión final](revision-final-0.3.0.md).
+La actualización 0.3.1 tiene su [registro de validación](validacion-0.3.1.md)
+y sus [notas de versión](releases/v0.3.1.md).
+Las rondas manuales por formatos de 0.3.0, completadas en ambos sistemas,
+se conservan como evidencia histórica en la
+[validación de septiembre](validacion-windows-2026-09.md) y la
+[revisión final de 0.3.0](revision-final-0.3.0.md).
 
 ## Entorno de compilación
 
-- Node.js 24.18.1 x64 y npm 11.16.0.
+- Node.js 24.24.0 x64 y npm 11.21.3; `.node-version` fija el Node de CI.
 - Python 3 y Visual Studio 2022 Build Tools con **Desktop development with C++**,
   incluidos MSVC y Windows SDK. SQLite 13 se compila desde fuente; MSYS2 por sí
   solo no reemplaza las herramientas que necesita `node-gyp`.
@@ -38,12 +39,17 @@ La licencia de ese runtime contiene una excepción de enlace; deben acompañarse
 las licencias correspondientes en el bundle. No se integra UnACE al proceso del
 lector ni se requiere que el usuario final instale MSYS2.
 
+El script exige libvips >= 8.19.0, libarchive >= 3.8.11, MuPDF >= 1.28.7
+y Brotli >= 1.2.1. Actualizar MSYS2 como conjunto y reconstruir; no sustituir
+DLL individuales entre versiones ABI distintas.
+
 ## Comprobaciones
 
 En PowerShell, desde el repositorio:
 
 ```powershell
 npm ci
+npm run audit:security
 npm test
 ```
 
@@ -51,7 +57,7 @@ Si Python no se detecta automáticamente, indicar su ruta real mediante `PYTHON`
 `postinstall` recompila `better-sqlite3` para Electron. Las pruebas de base de
 datos usan Electron con `ELECTRON_RUN_AS_NODE=1`, no la ABI del Node anfitrión.
 
-El build nativo descarga UnRAR 7.2.7 desde RARLAB y exige un SHA-256 fijo.
+El build nativo descarga UnRAR 7.3.3 desde RARLAB y exige un SHA-256 fijo.
 Normaliza rutas POSIX de archivos `.pc` a rutas Windows antes de pasarlas a los
 compiladores nativos. CTest forma parte del build; los DLL se resuelven
 recursivamente y un import no resuelto detiene el empaquetado del bundle.

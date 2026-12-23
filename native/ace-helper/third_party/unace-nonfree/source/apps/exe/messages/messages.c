@@ -194,7 +194,7 @@ PCHAR     AndPos;
 
   if ((AndPos = strchr(Str, '&')))
   {
-    strcpy(AndPos, AndPos + 1);
+    memmove(AndPos, AndPos + 1, strlen(AndPos + 1) + 1);
 
     return AndPos - Str;
   }

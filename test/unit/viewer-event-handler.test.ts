@@ -34,6 +34,7 @@ function makeElectronStub() {
     onFileOpened: vi.fn(() => () => {}),
     onWindowStateChanged: vi.fn(() => () => {}),
     onWorkerEvent: vi.fn(() => () => {}),
+    readyForFile: vi.fn(),
     getWindowState: vi.fn(() => Promise.resolve({ isAlwaysOnTop: false, isFullscreen: false })),
     getSettings: vi.fn(() => Promise.resolve({})),
     workerFocus: vi.fn(),

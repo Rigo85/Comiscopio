@@ -15,6 +15,7 @@ let windowManager: WindowManager;
 let workerBridge: NativeWorkerBridge;
 let database: Database;
 const windowSessions = new Map<BrowserWindow, { fileHash: string; filePath: string; sessionId: string }>();
+const initialFiles = new WeakMap<BrowserWindow, string>();
 
 const isDev = !app.isPackaged;
 const LOG_DIR = path.join(getConfigDir(), 'logs');
@@ -329,6 +330,14 @@ function registerProtocolHandlers(): void {
 
 function setupIpcHandlers(): void {
   // --- File dialogs ---
+  ipcMain.on(IpcChannels.FILE_OPEN_READY, (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return;
+    const filePath = initialFiles.get(win);
+    if (!filePath) return;
+    initialFiles.delete(win);
+    win.webContents.send(IpcChannels.FILE_OPENED, filePath);
+  });
   ipcMain.handle(IpcChannels.OPEN_FILE_DIALOG, async (event) => {
     const win = BrowserWindow.fromWebContents(event.sender);
     if (!win) return null;
@@ -563,6 +572,14 @@ function setupIpcHandlers(): void {
 
 // --- App lifecycle ---
 
+function createWindowForFile(filePath: string | null): BrowserWindow {
+  const win = windowManager.createWindow();
+  // Keep the request until Angular has subscribed to file and worker events.
+  // Loading the document or waiting a fixed delay does not guarantee that.
+  if (filePath) initialFiles.set(win, filePath);
+  return win;
+}
+
 function isSupportedPath(filePath: string): boolean {
   try {
     const stat = fs.statSync(filePath);
@@ -641,21 +658,7 @@ app.whenReady().then(async () => {
   registerProtocolHandlers();
   setupIpcHandlers();
 
-  const cliFilePath = getFileFromArgs(process.argv);
-  const win = windowManager.createWindow();
-
-  if (cliFilePath) {
-    let sent = false;
-    const sendOnce = () => {
-      if (sent) return;
-      sent = true;
-      setTimeout(() => {
-        win.webContents.send(IpcChannels.FILE_OPENED, cliFilePath);
-      }, 500);
-    };
-    win.webContents.once('did-finish-load', sendOnce);
-    setTimeout(sendOnce, 3000);
-  }
+  createWindowForFile(getFileFromArgs(process.argv));
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) windowManager.createWindow();
@@ -664,10 +667,7 @@ app.whenReady().then(async () => {
   app.on('second-instance', (_event, argv) => {
     const filePath = getFileFromArgs(argv);
     if (filePath) {
-      const newWin = windowManager.createWindow();
-      newWin.webContents.once('did-finish-load', () => {
-        newWin.webContents.send(IpcChannels.FILE_OPENED, filePath);
-      });
+      createWindowForFile(filePath);
     }
   });
 }).catch((err: unknown) => {

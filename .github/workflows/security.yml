@@ -1,0 +1,72 @@
+name: Dependency security review
+
+on:
+  schedule:
+    - cron: '25 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependency-security-review
+  cancel-in-progress: true
+
+jobs:
+  npm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .node-version
+      - name: Audit the committed lockfile including build tools and Electron
+        run: |
+          mkdir -p test-results/security
+          npm audit --include=dev --audit-level=moderate --json > test-results/security/npm-audit.json
+      - name: Preserve audit even when vulnerabilities are reported
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: npm-security-report
+          path: test-results/security/
+          retention-days: 30
+
+  native-linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build the pinned reader dependencies with current Ubuntu patches
+        run: |
+          source native/deps/versions.env
+          docker build --build-arg "UBUNTU_IMAGE=$UBUNTU_IMAGE" -f native/deps/Dockerfile.linux-x64 -t comiscopio-linux-builder native/deps
+      - name: Install pinned scanner
+        env:
+          TRIVY_VERSION: 0.77.0
+        run: |
+          base="https://github.com/aquasecurity/trivy/releases/download/v$TRIVY_VERSION"
+          archive="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          curl --fail --location --retry 3 "$base/$archive" -o "$RUNNER_TEMP/$archive"
+          curl --fail --location --retry 3 "$base/trivy_${TRIVY_VERSION}_checksums.txt" -o "$RUNNER_TEMP/trivy-checksums.txt"
+          cd "$RUNNER_TEMP"
+          awk -v name="$archive" '$2 == name' trivy-checksums.txt > selected-checksum.txt
+          test -s selected-checksum.txt
+          sha256sum --check --strict selected-checksum.txt
+          tar -xzf "$archive" trivy
+      - name: Record native inventory and image advisories for triage
+        run: |
+          mkdir -p test-results/security
+          cp native/deps/versions.env test-results/security/reader-versions.env
+          docker run --rm --network none comiscopio-linux-builder cat /usr/local/share/comiscopio/package-versions.txt > test-results/security/ubuntu-package-versions.txt
+          # Includes build-only packages; findings require runtime/format triage.
+          # Nonzero scanner errors still fail the job. CVE counts alone do not.
+          "$RUNNER_TEMP/trivy" image --scanners vuln --timeout 10m --format json --output test-results/security/linux-builder-trivy.json comiscopio-linux-builder
+      - name: Preserve native inventory and scanner report
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: native-security-report
+          path: test-results/security/
+          retention-days: 30

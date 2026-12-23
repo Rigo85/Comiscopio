@@ -1,3 +1,30 @@
+unace-nonfree (2.5-12) unstable; urgency=medium
+
+  * 25-string-truncation.patch: Update for new warnings with `-O0`
+  * Update debian/watch file to version 5 and add an Untrackable
+    stanza
+  * Bump debhelper compat to 14, add Build-Depends on
+    dh-sequence-single-binary
+  * 29-fix-comment-hash.patch: New patch to fix comment hash
+    signedness in comment decompression, thanks Daniel Roethlisberger.
+    Fix pointer signedness warnings with a few explicit casts
+
+ -- Fabian Greffrath <fabian@debian.org>  Mon, 17 Aug 2026 09:25:50 +0200
+
+unace-nonfree (2.5-11) unstable; urgency=medium
+
+  * 18-stack-corruption.patch: Do not terminate the converted string
+    at the length of the original string (Closes: #1110904)
+  * 28-ub-strcpy.patch: Fix overlapping strcpy in path processing
+    (Closes: #1138161)
+  * 20-isatty.diff: Rename to 20-isatty.patch
+  * Bump Standards-Version to 4.7.4, drop redundant Priority and RRR
+    fields
+  * Fix versionless symlink license and update Debian packaging
+    copyright year
+
+ -- Fabian Greffrath <fabian@debian.org>  Fri, 29 May 2026 09:49:29 +0200
+
 unace-nonfree (2.5-10) unstable; urgency=medium
 
   [ Debian Janitor ]

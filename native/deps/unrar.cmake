@@ -2,8 +2,8 @@
 # statically so the worker keeps the same streaming implementation on Windows.
 include(FetchContent)
 FetchContent_Declare(unrar
-    URL https://www.rarlab.com/rar/unrarsrc-7.2.7.tar.gz
-    URL_HASH SHA256=01d903a7dcf413cb2925696d7796e48e38d471f79bfe7ef3ad2aebf6c12dbefd
+    URL https://www.rarlab.com/rar/unrarsrc-7.3.3.tar.gz
+    URL_HASH SHA256=d4221a218c58be33154e0aba4249b6f5eb022e9f72fa7ba3d61906f63be8c970
     TIMEOUT 120
     INACTIVITY_TIMEOUT 30
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
@@ -21,6 +21,6 @@ list(TRANSFORM _unrar_sources APPEND ".cpp")
 add_library(comiscopio-unrar STATIC ${_unrar_sources})
 target_compile_definitions(comiscopio-unrar PRIVATE RARDLL UNRAR SILENT)
 target_include_directories(comiscopio-unrar PUBLIC "${unrar_SOURCE_DIR}")
-target_link_libraries(comiscopio-unrar PUBLIC shlwapi powrprof psapi wbemuuid)
+target_link_libraries(comiscopio-unrar PUBLIC shlwapi powrprof psapi wbemuuid bcrypt)
 set(UNRAR_LIB comiscopio-unrar)
 set(UNRAR_INCLUDE_DIR "${unrar_SOURCE_DIR}")

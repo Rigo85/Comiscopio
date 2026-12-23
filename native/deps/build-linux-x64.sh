@@ -36,6 +36,7 @@ docker run --rm \
     --volume "$REPO_ROOT:/workspace" \
     --user   "$(id -u):$(id -g)" \
     --env    HOME=/tmp \
+    --env    "COMISCOPIO_BUILD_JOBS=${COMISCOPIO_BUILD_JOBS:-2}" \
     "$IMAGE" \
     bash /workspace/native/deps/_container-build.sh
 

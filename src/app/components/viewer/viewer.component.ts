@@ -1084,6 +1084,7 @@ export class ViewerComponent implements OnInit, OnDestroy {
     this.unsubWorkerEvent = this.electron.onWorkerEvent((event: any) => {
       this.handleWorkerEvent(event);
     });
+    this.electron.readyForFile();
 
     this.electron.getWindowState().then((state) => {
       this.isAlwaysOnTop.set(state.isAlwaysOnTop);

@@ -1,0 +1,15 @@
+Author: Fabian Greffrath <fabian@debian.org>
+Description: Fix overlapping strcpy in path processing.
+Bug-Debian: https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1138161
+
+--- a/source/apps/exe/messages/messages.c
++++ b/source/apps/exe/messages/messages.c
+@@ -194,7 +194,7 @@ PCHAR     AndPos;
+ 
+   if ((AndPos = strchr(Str, '&')))
+   {
+-    strcpy(AndPos, AndPos + 1);
++    memmove(AndPos, AndPos + 1, strlen(AndPos + 1) + 1);
+ 
+     return AndPos - Str;
+   }

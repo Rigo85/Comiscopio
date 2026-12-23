@@ -12,17 +12,39 @@ Description: Fix some potential string truncation issues.
  
      OutputStr[BASE_ARCBLK.Header.Main.AV_SIZE] = 0;
      OutputStr[50] = 0;
+--- a/source/base/all/lfn/lin.c
++++ b/source/base/all/lfn/lin.c
+@@ -57,7 +57,10 @@ tLFN      SearchFile,
+ 
+       while (SepStr)
+       {
+-       sprintf(Path, "%s/%s", strsep(&SepStr, ":"), SearchFile);
++       int offset = 0;
++       offset += snprintf(Path + offset, BASE_LFN_MAXLEN - offset, "%s", strsep(&SepStr, ":"));
++       offset += snprintf(Path + offset, BASE_LFN_MAXLEN - offset, "%s", "/");
++       offset += snprintf(Path + offset, BASE_LFN_MAXLEN - offset, "%s", SearchFile);
+ 
+         if (!stat(Path, &st))
+         {
 --- a/source/base/all/arcblk/arcblk.c
 +++ b/source/base/all/arcblk/arcblk.c
-@@ -161,9 +161,9 @@ INT       I;
+@@ -157,17 +157,8 @@ ULONGLONG
  
-   I = Header->File.FNAME_SIZE;
- 
+ PCHAR   BASE_ARCBLK_GetFileName(PCHAR FileName, pBASE_ACESTRUC_HEADER Header)
+ {
+-INT       I;
+-
+-  I = Header->File.FNAME_SIZE;
+-
 -  if (I >= BASE_LFN_MAXLEN)
-+  if (I > BASE_LFN_MAXLEN)
-   {
+-  {
 -    I = BASE_LFN_MAXLEN - 1;
-+    I = BASE_LFN_MAXLEN;
-   }
+-  }
+-
+-  strncpy(FileName, Header->File.FNAME, I);
+-  FileName[I] = 0;
++  strncpy(FileName, Header->File.FNAME, BASE_LFN_MAXLEN);
++  FileName[BASE_LFN_MAXLEN - 1] = 0;
+   strcpy(FileName, BASE_CONVERT_ToANSI(FileName));
  
-   strncpy(FileName, Header->File.FNAME, I);
+   return FileName;

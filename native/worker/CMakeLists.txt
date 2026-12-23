@@ -62,32 +62,32 @@ set(SOURCES
 )
 
 set(SEVEN_Z_SDK_SOURCES
-    third_party/7zip-sdk-26.03/C/Bcj2.c
-    third_party/7zip-sdk-26.03/C/Bra.c
-    third_party/7zip-sdk-26.03/C/Bra86.c
-    third_party/7zip-sdk-26.03/C/BraIA64.c
-    third_party/7zip-sdk-26.03/C/CpuArch.c
-    third_party/7zip-sdk-26.03/C/Delta.c
-    third_party/7zip-sdk-26.03/C/Lzma2Dec.c
-    third_party/7zip-sdk-26.03/C/LzmaDec.c
-    third_party/7zip-sdk-26.03/C/Ppmd7.c
-    third_party/7zip-sdk-26.03/C/Ppmd7Dec.c
-    third_party/7zip-sdk-26.03/C/7zCrc.c
-    third_party/7zip-sdk-26.03/C/7zCrcOpt.c
-    third_party/7zip-sdk-26.03/C/7zAlloc.c
-    third_party/7zip-sdk-26.03/C/7zArcIn.c
-    third_party/7zip-sdk-26.03/C/7zBuf.c
-    third_party/7zip-sdk-26.03/C/7zBuf2.c
-    third_party/7zip-sdk-26.03/C/7zDec.c
-    third_party/7zip-sdk-26.03/C/7zFile.c
-    third_party/7zip-sdk-26.03/C/7zStream.c
+    third_party/7zip-sdk-26.06/C/Bcj2.c
+    third_party/7zip-sdk-26.06/C/Bra.c
+    third_party/7zip-sdk-26.06/C/Bra86.c
+    third_party/7zip-sdk-26.06/C/BraIA64.c
+    third_party/7zip-sdk-26.06/C/CpuArch.c
+    third_party/7zip-sdk-26.06/C/Delta.c
+    third_party/7zip-sdk-26.06/C/Lzma2Dec.c
+    third_party/7zip-sdk-26.06/C/LzmaDec.c
+    third_party/7zip-sdk-26.06/C/Ppmd7.c
+    third_party/7zip-sdk-26.06/C/Ppmd7Dec.c
+    third_party/7zip-sdk-26.06/C/7zCrc.c
+    third_party/7zip-sdk-26.06/C/7zCrcOpt.c
+    third_party/7zip-sdk-26.06/C/7zAlloc.c
+    third_party/7zip-sdk-26.06/C/7zArcIn.c
+    third_party/7zip-sdk-26.06/C/7zBuf.c
+    third_party/7zip-sdk-26.06/C/7zBuf2.c
+    third_party/7zip-sdk-26.06/C/7zDec.c
+    third_party/7zip-sdk-26.06/C/7zFile.c
+    third_party/7zip-sdk-26.06/C/7zStream.c
 )
 
 add_executable(comiscopio-worker ${SOURCES} ${SEVEN_Z_SDK_SOURCES})
 
 target_include_directories(comiscopio-worker PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/7zip-sdk-26.03/C
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/7zip-sdk-26.06/C
     ${UNRAR_INCLUDE_DIR}
 )
 
@@ -134,7 +134,7 @@ add_executable(sevenz-backend-test
     src/archive/archive_entry_utils.cpp
     ${SEVEN_Z_SDK_SOURCES}
 )
-target_include_directories(sevenz-backend-test PRIVATE include third_party/7zip-sdk-26.03/C)
+target_include_directories(sevenz-backend-test PRIVATE include third_party/7zip-sdk-26.06/C)
 target_compile_definitions(sevenz-backend-test PRIVATE Z7_PPMD_SUPPORT Z7_EXTRACT_ONLY)
 target_link_libraries(sevenz-backend-test PRIVATE PkgConfig::ARCHIVE)
 add_test(NAME sevenz-backend-test COMMAND sevenz-backend-test

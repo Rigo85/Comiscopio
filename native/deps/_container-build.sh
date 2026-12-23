@@ -5,6 +5,7 @@ set -euo pipefail
 
 NATIVE="/workspace/native"
 VENDOR="$NATIVE/vendor/linux-x64"
+JOBS=${COMISCOPIO_BUILD_JOBS:-2}
 
 mkdir -p "$VENDOR/bin"
 
@@ -23,7 +24,7 @@ cmake -B "$NATIVE/worker/build-release" \
       -S "$NATIVE/worker" \
       -DCMAKE_BUILD_TYPE=Release \
       -DUSE_STATIC_DEPS=ON
-cmake --build "$NATIVE/worker/build-release" -j"$(nproc)"
+cmake --build "$NATIVE/worker/build-release" -j"$JOBS"
 ctest --test-dir "$NATIVE/worker/build-release" --output-on-failure
 cp "$NATIVE/worker/build-release/comiscopio-worker" "$VENDOR/bin/"
 echo "OK: comiscopio-worker"
@@ -35,7 +36,7 @@ echo "==================================================================="
 cmake -B "$NATIVE/ace-helper/build-release" \
       -S "$NATIVE/ace-helper" \
       -DCMAKE_BUILD_TYPE=Release
-cmake --build "$NATIVE/ace-helper/build-release" -j"$(nproc)"
+cmake --build "$NATIVE/ace-helper/build-release" -j"$JOBS"
 cp "$NATIVE/ace-helper/build-release/comiscopio-ace-helper" "$VENDOR/bin/"
 cp "$NATIVE/ace-helper/build-release/comiscopio-unace" "$VENDOR/bin/"
 echo "OK: comiscopio-ace-helper"
@@ -48,7 +49,7 @@ cmake -B "$NATIVE/doc-worker/build-release" \
       -S "$NATIVE/doc-worker" \
       -DCMAKE_BUILD_TYPE=Release \
       -DUSE_STATIC_DEPS=ON -DMUPDF_BUNDLED_THIRD=ON
-cmake --build "$NATIVE/doc-worker/build-release" -j"$(nproc)"
+cmake --build "$NATIVE/doc-worker/build-release" -j"$JOBS"
 cp "$NATIVE/doc-worker/build-release/comiscopio-doc-worker" "$VENDOR/bin/"
 echo "OK: comiscopio-doc-worker"
 

@@ -37,7 +37,7 @@ void    APPS_EXE_EXTERN_COMMENTS_StdOutput(void)
 
   printf("\n%s", BASE_COMMENTS.Comment);
 
-  if (strchr(BASE_COMMENTS.Comment, 27))
+  if (strchr((PCHAR)BASE_COMMENTS.Comment, 27))
   {
     printf("[0m");
   }

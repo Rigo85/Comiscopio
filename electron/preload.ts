@@ -21,6 +21,7 @@ const validInvokeChannels = new Set([
 ]);
 
 const validSendChannels = new Set([
+  IpcChannels.FILE_OPEN_READY,
   IpcChannels.WORKER_FOCUS,
   IpcChannels.WORKER_CLOSE,
   IpcChannels.REPORT_RENDERER_STATS,

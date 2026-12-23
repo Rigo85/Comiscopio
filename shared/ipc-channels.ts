@@ -7,6 +7,7 @@ export const IpcChannels = {
   OPEN_FILE_DIALOG: 'open-file-dialog',
   OPEN_FOLDER_DIALOG: 'open-folder-dialog',
   FILE_OPENED: 'file-opened',
+  FILE_OPEN_READY: 'file-open-ready',
 
   // Native worker lifecycle
   WORKER_START: 'worker-start',

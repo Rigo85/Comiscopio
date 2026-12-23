@@ -1,0 +1,70 @@
+Author: Daniel Roethlisberger <daniel@roe.ch>
+Description: fix comment hash signedness in comment decompression
+ Hi Fabian
+ .
+ I take it you still maintain unace-nonfree?  Given I only send you
+ patches once in ~ 10 years, will you take this patch the old e-mail
+ way again? :)
+ .
+ While expanding my test corpus of ACE archives that I maintain
+ privately to test the acefile python library, I came across another
+ CHAR signedness issue in unace-nonfree that affects comment
+ decompression.
+ .
+ The fix for the memory corruption issue is attached; root cause is
+ that CHAR is unsigned on whatever C compiler this was originally
+ written for (Borland if memory serves me right?) but is signed on
+ modern compilers.  I did not specifically try to reason about
+ exploitability but I'd not be surprised.
+ .
+ A test file that exhibits the crash in comment decompression is
+ SLLFL.ACE from discmaster:
+ https://discmaster.textfiles.com/search?q=SLLFL
+ .
+ Crash info below.  The attached patch fixes this crash and gets
+ unace-nonfree past decompressing the comment (with nice ANSI art from
+ back then).  Note that even with the fix, SLLFL.ACE still does not
+ decompress cleanly, neither with unace-nonfree nor with acefile.  The
+ fix only fixes comment decompression.
+ .
+ Did not test on Linux, but unless char is guaranteed to be unsigned
+ on Debian, this patch seems very applicable.
+ .
+ Hope this helps,
+ Daniel
+
+--- a/source/base/all/comments/comments.h
++++ b/source/base/all/comments/comments.h
+@@ -15,7 +15,7 @@
+ typedef struct
+ {
+   USHORT  CompressedSize;
+-  CHAR    Comment[32768];
++  UCHAR   Comment[32768];
+ } tBASE_COMMENTS;
+ 
+ DECLEXT tBASE_COMMENTS
+--- a/source/apps/exe/extern/comments/comments.c
++++ b/source/apps/exe/extern/comments/comments.c
+@@ -37,7 +37,7 @@ void    APPS_EXE_EXTERN_COMMENTS_StdOutp
+ 
+   printf("\n%s", BASE_COMMENTS.Comment);
+ 
+-  if (strchr(BASE_COMMENTS.Comment, 27))
++  if (strchr((PCHAR)BASE_COMMENTS.Comment, 27))
+   {
+     printf("[0m");
+   }
+--- a/source/base/all/dcpr/comments/comments.c
++++ b/source/base/all/dcpr/comments/comments.c
+@@ -108,8 +108,8 @@ INT       CommentPos,
+           Code -= 256;
+           Code += 2;
+ 
+-          BASE_MEMORY_MemCopy(&BASE_COMMENTS.Comment[CommentPos],
+-                         &BASE_COMMENTS.Comment[MatchPos], Code);
++          BASE_MEMORY_MemCopy((PCHAR)&BASE_COMMENTS.Comment[CommentPos],
++                         (PCHAR)&BASE_COMMENTS.Comment[MatchPos], Code);
+ 
+           CommentPos += Code;
+         }

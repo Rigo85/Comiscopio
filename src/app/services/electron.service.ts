@@ -125,6 +125,10 @@ export class ElectronService {
     return this.api.on(IpcChannels.FILE_OPENED, listener as any);
   }
 
+  readyForFile(): void {
+    this.api.send(IpcChannels.FILE_OPEN_READY);
+  }
+
   // --- Helpers ---
 
   getPathForFile(file: File): string {

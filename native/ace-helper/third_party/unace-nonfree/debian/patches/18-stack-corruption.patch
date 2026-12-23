@@ -15,14 +15,6 @@ Bug-Debian: https://bugs.debian.org/775134
     srcptr[len] = 0;
     /* First, convert that DOS CP850 encoded String to Unicode */
     while (*srcptr)
-@@ -48,6 +51,7 @@ INT BASE_UNINORM_CP850ToUTF8NFC(CHAR *cp
-    /* Then normalize and return UTF-8 encoded in place of the input string */
-    normalize_nfc(Normalized, Unicode);
-    encode_utf8(resultstr, Normalized);
-+   resultstr[len] = 0;
- 
-    
-    return strlen(resultstr);
 --- a/source/base/all/uninorm/unincore.c
 +++ b/source/base/all/uninorm/unincore.c
 @@ -17,6 +17,7 @@

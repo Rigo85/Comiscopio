@@ -15,7 +15,7 @@
 typedef struct
 {
   USHORT  CompressedSize;
-  CHAR    Comment[32768];
+  UCHAR   Comment[32768];
 } tBASE_COMMENTS;
 
 DECLEXT tBASE_COMMENTS

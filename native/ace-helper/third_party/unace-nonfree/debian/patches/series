@@ -17,7 +17,7 @@
 17-undefined-behavior-strcpy.patch
 18-stack-corruption.patch
 19-max-allocate.patch
-20-isatty.diff
+20-isatty.patch
 21-unbreak_PIC_mode_unsigned_pixels.patch
 22-increase-percent-str.patch
 23-init-local-variables.patch
@@ -25,3 +25,5 @@
 25-string-truncation.patch
 26-check-return-value.patch
 27-build-date.patch
+28-ub-strcpy.patch
+29-fix-comment-hash.patch

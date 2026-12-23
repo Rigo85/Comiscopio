@@ -2,6 +2,13 @@
 # Run in MSYS2 UCRT64. Packages are listed in docs/windows.md.
 set -euo pipefail
 [[ "${MSYSTEM:-}" == UCRT64 ]] || { echo 'Use the MSYS2 UCRT64 environment' >&2; exit 1; }
+for requirement in 'vips 8.19.0' 'libarchive 3.8.11' 'mupdf 1.28.7' 'libbrotlidec 1.2.1'; do
+    read -r library minimum <<< "$requirement"
+    pkg-config --atleast-version="$minimum" "$library" || {
+        echo "Update MSYS2: $library >= $minimum is required" >&2
+        exit 1
+    }
+done
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 VENDOR="$ROOT/native/vendor/win32-x64"

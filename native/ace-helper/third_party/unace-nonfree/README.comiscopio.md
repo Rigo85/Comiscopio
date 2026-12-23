@@ -8,7 +8,7 @@ Origin:
 - source copied from a Debian-patched working tree, not from raw upstream
 - Debian source package: https://packages.debian.org/source/sid/unace-nonfree
 - Debian source repository: https://salsa.debian.org/fabian/unace-nonfree
-- Debian hosted sources: https://sources.debian.org/src/unace-nonfree/2.5-10/
+- Debian hosted sources: https://sources.debian.org/src/unace-nonfree/2.5-12/
 
 Comiscopio-specific adjustments:
 
@@ -41,3 +41,5 @@ When updating this snapshot:
 - rebuild `comiscopio-unace` and `comiscopio-ace-helper`
 - re-run the ACE smoke tests against real `.ace/.cba` inputs and
   ACE files disguised as `.cbr`
+
+Update 0.3.1: imported Debian 2.5-12 (archive SHA256 `464c828a5e3fe0b9b75806c66e52159b4f2b18f03f247f62ce88de639c78adef`). Applied the revised patches 18/25 and new patches 28/29. The `lin.c` hunk of patch 25 is superseded by our existing checked `snprintf` and null-PATH handling; retain that downstream implementation. Entry/output limits and listing protocol are unchanged.

@@ -51,7 +51,6 @@ INT BASE_UNINORM_CP850ToUTF8NFC(CHAR *cp850String, INT len)
    /* Then normalize and return UTF-8 encoded in place of the input string */
    normalize_nfc(Normalized, Unicode);
    encode_utf8(resultstr, Normalized);
-   resultstr[len] = 0;
 
    
    return strlen(resultstr);

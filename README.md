@@ -6,7 +6,7 @@ Visor de cómics y manga para escritorio. Lee archivos comprimidos (CBZ, CBR, CB
 [![Platform: Linux](https://img.shields.io/badge/Platform-Linux-lightgrey.svg)](#)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows-lightgrey.svg)](#)
 
-**Versión publicada: [0.3.0](https://github.com/Rigo85/Comiscopio/releases/tag/v0.3.0).** Completadas las rondas manuales y las pruebas locales en Linux y Windows 10/11 x64. La [compilación, validación y publicación en GitHub Actions](https://github.com/Rigo85/Comiscopio/actions/runs/35955995838) también pasó para Linux y Windows. Consulta la [revisión final](docs/revision-final-0.3.0.md) y las [notas de versión](docs/releases/v0.3.0.md).
+**Versión: [0.3.1](https://github.com/Rigo85/Comiscopio/releases/tag/v0.3.1).** Actualización de dependencias y lectores nativos para Linux y Windows 10/11 x64. Consulta las [notas de versión](docs/releases/v0.3.1.md), la [validación de esta versión](docs/validacion-0.3.1.md) y el [procedimiento de mantenimiento](docs/security-maintenance.md).
 
 ![Comiscopio leyendo un cómic](docs/screenshot-comic.png)
 
@@ -84,40 +84,40 @@ sudo apt install libfuse2t64
 ```
 
 Consulta la [guía oficial de FUSE para AppImage](https://docs.appimage.org/user-guide/troubleshooting/fuse.html)
-para otras distribuciones. Para iniciar el AppImage de 0.3.0:
+para otras distribuciones. Para iniciar el AppImage de 0.3.1:
 
 ```bash
-chmod +x Comiscopio-0.3.0.AppImage
-./Comiscopio-0.3.0.AppImage
+chmod +x Comiscopio-0.3.1.AppImage
+./Comiscopio-0.3.1.AppImage
 ```
 
 Como alternativa sin FUSE, descarga el `tar.gz`, extrae y ejecuta el binario directamente:
 
 ```bash
-tar -xzf comiscopio-0.3.0.tar.gz
-./comiscopio-0.3.0/comiscopio
+tar -xzf comiscopio-0.3.1.tar.gz
+./comiscopio-0.3.1/comiscopio
 ```
 
 ### Ejecutar en Windows x64
 
-La versión 0.3.0 se probó en Windows 10 22H2 y Windows 11. Sus paquetes son
+Los destinos de Windows son Windows 10 22H2 y Windows 11 x64. Los paquetes son
 portables, sin instalador ni firma de código:
 
-- Ejecuta `Comiscopio.0.3.0.exe`, o
-- extrae **todo** `Comiscopio-0.3.0-win.zip` en una carpeta y abre `Comiscopio.exe`.
+- Ejecuta `Comiscopio.0.3.1.exe`, o
+- extrae **todo** `Comiscopio-0.3.1-win.zip` en una carpeta y abre `Comiscopio.exe`.
 
 No necesitas instalar Node.js ni MSYS2 para usar esos paquetes. En las VM de
 prueba se observaron algunos arranques lentos; la causa sigue sin determinarse.
 Consulta las [observaciones de Windows](docs/validacion-windows-2026-09.md).
 
 Descarga los paquetes y `SHA256SUMS.txt` desde
-[GitHub Releases](https://github.com/Rigo85/Comiscopio/releases/tag/v0.3.0).
-El build local genera `Comiscopio 0.3.0.exe`; la descarga de GitHub usa puntos
+[GitHub Releases](https://github.com/Rigo85/Comiscopio/releases/tag/v0.3.1).
+El build local genera `Comiscopio 0.3.1.exe`; la descarga de GitHub usa puntos
 en lugar de espacios en ese nombre.
 
 ### Compilar desde código fuente
 
-- **Node.js 24.18.1** y **npm 11.16.0** son las versiones usadas en la validación local. CI selecciona Node.js 24.18.1; `package.json` declara npm 11.16.0 como gestor del proyecto.
+- **Node.js 24.24.0** (fijado en `.node-version`) y **npm 11.21.3** (`packageManager` en `package.json`). CI lee la misma versión de Node.
 - **Windows:** consulta la [guía de compilación local](docs/windows.md).
 - **Linux portable:** Docker, con Ubuntu 22.04 como base de compilación para conservar glibc 2.35.
 - **Linux — dependencias de sistema:**
@@ -138,6 +138,9 @@ sudo apt install \
 ```bash
 # Instalar dependencias Node
 npm ci
+
+# Auditar dependencias, incluido Electron y las herramientas de build
+npm run audit:security
 
 # Modo desarrollo (Angular dev server + Electron con hot-reload)
 npm start
@@ -161,7 +164,7 @@ npm run dist:linux
 npm run dist:win
 ```
 
-`npm run build:portable` usa Docker Ubuntu 22.04 en Linux y MSYS2 UCRT64 en Windows. Guarda los lectores y sus dependencias en `native/vendor/linux-x64/` o `native/vendor/win32-x64/`. El bundle Linux compila libvips 8.18.6, libarchive 3.8.9, MuPDF 1.28.4, UnRAR 7.2.7 y nlohmann/json 3.12.0 desde fuentes verificadas; el SDK 7-Zip es 26.03. Incluye también los módulos de ImageMagick necesarios para BMP. Las versiones y hashes están en `native/deps/versions.env`; las versiones efectivas de los paquetes Ubuntu se conservan en el bundle. Los comandos de empaquetado usan `--publish never`; no publican en GitHub.
+`npm run build:portable` usa Docker Ubuntu 22.04 en Linux y MSYS2 UCRT64 en Windows. Guarda los lectores y sus dependencias en `native/vendor/linux-x64/` o `native/vendor/win32-x64/`. El bundle Linux compila libvips 8.19.0, libarchive 3.8.11, MuPDF 1.28.7, UnRAR 7.3.3 y nlohmann/json 3.12.0 desde fuentes verificadas; el SDK 7-Zip es 26.06. Incluye también los módulos de ImageMagick necesarios para BMP. Las versiones y hashes están en `native/deps/versions.env`; las versiones efectivas de los paquetes Ubuntu se conservan en el bundle. Los comandos de empaquetado usan `--publish never`; no publican en GitHub.
 
 ### Flujo recomendado
 
@@ -258,7 +261,10 @@ El workflow compila Linux y Windows por separado a partir del código del
 repositorio; no recibe los paquetes construidos en las máquinas locales.
 Linux usa Docker Ubuntu 22.04 para los lectores y Windows usa MSYS2 UCRT64
 en un runner `windows-2022`. Ambos compilan Angular/Electron, comprueban SQLite
-y ejecutan pruebas de lectores e interfaz.
+y ejecutan pruebas de lectores e interfaz. La auditoría npm incluye desarrollo
+y bloquea los jobs con avisos moderados o superiores. La revisión semanal
+conserva además un informe de las dependencias nativas Linux; requiere
+[interpretar el alcance de cada aviso](docs/security-maintenance.md).
 
 Antes de subir los artefactos, Linux prueba el AppImage y el tar.gz extraído.
 Windows extrae un ZIP nuevo, prueba sus lectores e interfaz y comprueba que un
@@ -270,7 +276,8 @@ ejecutable se contrasta con `package.json`.
 Los informes se conservan incluso al fallar. Solo un push de tag que coincida
 con la versión puede publicar, y necesita éxito de ambos jobs; usa las notas
 de `docs/releases/<tag>.md` y genera SHA-256 de los paquetes probados. PR, push
-de rama y ejecución manual prueban sin publicar. El workflow pasó primero
+de rama y ejecución manual prueban sin publicar. Como antecedente de 0.3.0,
+el workflow pasó primero
 en [la ejecución de rama](https://github.com/Rigo85/Comiscopio/actions/runs/35953364173)
 y después en [la publicación de `v0.3.0`](https://github.com/Rigo85/Comiscopio/actions/runs/35955995838),
 con artefactos y diagnósticos de ambos sistemas.
