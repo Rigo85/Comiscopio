@@ -1,8 +1,9 @@
 # Validación de Comiscopio 0.3.1
 
-Ronda local completada el 23 de diciembre de 2026: Linux, Windows 11 y
-Windows 10 aprobados. La publicación queda condicionada además a los jobs
-Linux/Windows de GitHub Actions de la rama y del tag.
+Validación y publicación completadas el 23 de diciembre de 2026: Linux,
+Windows 11 y Windows 10 aprobados localmente; jobs Linux/Windows de rama y
+tag aprobados en GitHub Actions. Las cuatro descargas publicadas coinciden
+con `SHA256SUMS.txt`.
 
 Las pruebas se ejecutaron secuencialmente: Linux, Windows 11 y Windows 10. Las
 dos versiones Windows recibieron el mismo EXE/ZIP y verificaron sus hashes.
@@ -124,3 +125,22 @@ corregido aprobó después la ronda completa: extracción, 23 lectores, 3 prueba
 de interfaz, 2 de procesos y el portable. Este mostró la primera imagen en
 49,0 segundos, incluida la autoextracción. Los paquetes conservaron los hashes
 de Windows 11. Evidencia: `test-results/0.3.1-windows10/windows10-validation-ci-env/`.
+
+## Publicación verificada
+
+- Commit del release: `83ec7e69465a0700d1c468e4906c859f16446c76`.
+- [CI de rama corregida](https://github.com/Rigo85/Comiscopio/actions/runs/51262596780): Linux y Windows aprobados.
+- [CI del tag v0.3.1](https://github.com/Rigo85/Comiscopio/actions/runs/51264550715): Linux, Windows y publicación aprobados.
+- [Release v0.3.1](https://github.com/Rigo85/Comiscopio/releases/tag/v0.3.1): AppImage, tar.gz, EXE portable, ZIP y manifiesto SHA-256.
+
+El pipeline construyó los paquetes publicados desde el tag y los probó antes
+de subirlos. Se descargaron los cuatro desde el release y `sha256sum --check
+--strict SHA256SUMS.txt` aprobó todas las sumas. Los informes de rama y tag
+quedan en `test-results/0.3.1-publication/`; las descargas verificadas, en
+`release/0.3.1-published/`, ambas rutas ignoradas por Git. Dependabot devolvió
+cero alertas abiertas tras procesar el lockfile actualizado; el aviso mostrado
+durante el primer push correspondía al estado anterior. Esto no cambia las
+limitaciones de cobertura nativa descritas arriba.
+
+Las dos VM terminaron apagadas limpiamente, con salida 0. La guía operativa
+local fuera del repositorio se actualizó con los controladores y esta evidencia.
